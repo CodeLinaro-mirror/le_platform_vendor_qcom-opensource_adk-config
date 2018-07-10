@@ -1,0 +1,49 @@
+pragma foreign_keys = ON;
+drop table database_meta_table;
+drop table config_table;
+drop table meta_table;
+
+CREATE TABLE database_meta_table(key TEXT, value TEXT);
+
+CREATE TABLE config_table(key TEXT UNIQUE, value TEXT, value_default TEXT, meta_id INTEGER,read_only INTEGER,internal_only INTEGER,FOREIGN KEY(meta_id) REFERENCES meta_table(id));
+                        
+CREATE TABLE meta_table( id INTEGER PRIMARY KEY, description TEXT, value_type TEXT,  value_constraints TEXT);
+
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("UKNOWN",NULL,"Default constraints for UKNOWN types");
+
+INSERT INTO database_meta_table(key,value) VALUES ("database_version","1.0");
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("int",'{"list":[1,2,5,6]}',"A GPIO mapping of a button");
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("str",'{"list":["VOL_UP","VOL_DOWN","PWR","PLAY_PAUSE"]}',"The name of the button");
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("str",'{"list":["QSAP_VOLUME","QSAP_POWER","QSAP_AUDIO"]}',"QSAP event when this button is pressed");
+INSERT INTO config_table VALUES ("ui.button_list.count",3,3,1,0,0);
+INSERT INTO config_table VALUES ("ui.button_list.0.gpio",5,5,2,0,0);
+INSERT INTO config_table VALUES ("ui.button_list.0.name","VOL_UP","VOL_UP",3,0,0);
+INSERT INTO config_table VALUES ("ui.button_list.0.event","QSAP_VOLUME","QSAP_VOLUME",4,0,0);
+INSERT INTO config_table VALUES ("ui.button_list.1.gpio",7,7,2,0,0);
+INSERT INTO config_table VALUES ("ui.button_list.1.name","PWR","PWR",3,0,0);
+INSERT INTO config_table VALUES ("ui.button_list.1.event","QSAP_POWER","QSAP_VOLUME",4,0,0);
+INSERT INTO config_table VALUES ("ui.button_list.2.gpio",23,23,2,0,0);
+INSERT INTO config_table VALUES ("ui.button_list.2.name","PLAY_PAUSE","PLAY_PAUSE",3,0,0);
+INSERT INTO config_table VALUES ("ui.button_list.2.event","QSAP_AUDIO","QSAP_AUDIO",4,0,0);
+
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("str",'{"list":["up","down","left","right"]}',"A ui element orientation");
+INSERT INTO config_table VALUES ("ui.direction","up","down",5,0,0);
+
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("int",'{"range":[{"min":1,"max":20}]}',"the clock frequency in MHz");
+INSERT INTO config_table VALUES ("system.clock",2,15,6,1,1);
+
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("double",'{"range":[{"min":3.3,"max":5.0}]}',"the system operating voltage");
+INSERT INTO config_table VALUES ("system.voltage",4.2,4.5,7,1,0);
+
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("int",'{"range":[{"min":3,"max":5},{"min":7,"max":10}]}',"the system operating voltage");
+INSERT INTO config_table VALUES ("pwr.gpio",4,5,8,1,0);
+
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("double",'{"range":[{"min":2.4,"max":5.0},{"min":7.6,"max":10.1}]}',"the system operating voltage");
+INSERT INTO config_table VALUES ("regulator.voltage",2.6,4.7,9,1,0);
+
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("enum",'{"enum":{"FAILURE":1,"WARNING":2,"SUCCESS":3}}',"the system operating voltage");
+INSERT INTO config_table VALUES ("test.condition",2,1,10,1,0);
+
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES
+("str",'{"list":["true","false","True","False"]}',"Enable gpio debouncing");
+INSERT INTO config_table VALUES ("gpio.debounce","true","true",11,0,0);

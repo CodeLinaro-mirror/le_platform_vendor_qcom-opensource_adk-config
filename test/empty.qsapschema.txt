@@ -1,0 +1,10 @@
+pragma foreign_keys = ON;
+drop table database_meta_table;
+drop table config_table;
+drop table meta_table;
+CREATE TABLE database_meta_table(key TEXT, value TEXT);
+CREATE TABLE config_table(key TEXT UNIQUE, value TEXT, value_default TEXT, meta_id INTEGER,read_only INTEGER,internal_only INTEGER,FOREIGN KEY(meta_id) REFERENCES meta_table(id));
+CREATE TABLE meta_table( id INTEGER PRIMARY KEY, description TEXT, value_type TEXT,  value_constraints TEXT);
+INSERT INTO database_meta_table(key,value) VALUES ("database_version","1.0");
+INSERT INTO meta_table(value_type,value_constraints,description) VALUES ("UKNOWN",NULL,"Default constraints for UKNOWN types");
+
