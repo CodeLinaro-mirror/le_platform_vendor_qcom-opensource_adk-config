@@ -1,0 +1,47 @@
+
+INSERT INTO `meta_table` VALUES (2,'test description here','int','{"list":[1,10,100]}');
+INSERT INTO `meta_table` VALUES (3,'enum test','enum','{"enum":{"FAILURE":1,"WARNING":2,"SUCCESS":3}}');
+INSERT INTO `meta_table` VALUES (4,'readmeta test','str','{"list":["hello","world"]}');
+INSERT INTO `meta_table` VALUES (5,'readmetaid test','str','{"list":["hello","world"]}');
+INSERT INTO `meta_table` VALUES (6,'readmetabykey test','str','{"list":["hello","world"]}');
+INSERT INTO `meta_table` VALUES (7,'test description here','int','{"list":[1,10,100]}');
+INSERT INTO `meta_table` VALUES (8,'Test description for ModifyMetaByID Test','int','{"list":[1,10,100]}');
+INSERT INTO `meta_table` VALUES (9,'Test description for GetConstraintByID Test','int','{"list":[1,10,100]}');
+
+
+INSERT INTO `config_table` VALUES ('readtest.readint','10','10',1,0,0);
+INSERT INTO `config_table` VALUES ('readtest.readintmalformed','MalformedInt','MalformedInt',1,0,0);
+INSERT INTO `config_table` VALUES ('readtest.bool','1','1',1,0,0);
+INSERT INTO `config_table` VALUES ('readtest.readboolmalformed','MalformedBool','MalformedBool',1,0,0);
+INSERT INTO `config_table` VALUES ('readtest.readstring','test_string','test_string',1,0,0);
+INSERT INTO `config_table` VALUES ('readtest.readintasstring','23','23',1,0,0);
+INSERT INTO `config_table` VALUES ('readtest.readdouble','4.2','4.2',1,0,0);
+INSERT INTO `config_table` VALUES ('readtest.readdoublemalformed','MalformedDouble','MalformedDouble',1,0,0);
+INSERT INTO `config_table` VALUES ('readtest.reademptykey','','',1,0,0);
+INSERT INTO `config_table` VALUES ('writetest.writebool','1','1',1,0,0);
+INSERT INTO `config_table` VALUES ('writetest.writestring','test_string','test_string',1,0,0);
+INSERT INTO `config_table` VALUES ('writetest.writedouble','4.2','4.2',1,0,0);
+INSERT INTO `config_table` VALUES ('writetest.writeint','10','10',1,0,0);
+INSERT INTO `config_table` VALUES ('additionalfeaturestest.restore','10','10',1,0,0);
+INSERT INTO `config_table` VALUES ('additionalfeaturestest.keyexists','1','1',1,0,0);
+INSERT INTO `config_table` VALUES ('rangetest.readint','9223372036854775808','9223372036854775808',1,0,0);
+INSERT INTO `config_table` VALUES ('rangetest.readdouble','1.7e+309','1.7e+309',1,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.readintvalue','10','10',1,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.readdoublevalue','4.2','4.2',1,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.readstrvalue','ConfigManager_test_string','ConfigManager_test_string',1,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.readenumvalue','2','2',3,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.readconfigmeta','readmeta','readmeta',4,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.readliketest1','1','1',1,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.readliketest2','2','2',1,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.readliketest3','3','3',1,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.getconfigmetaid','hello','hello',5,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.getmetabykey','hello','hello',6,0,0);
+INSERT INTO `config_table` VALUES ('readingdatabasetest.getdescription','10','10',7,0,0);
+
+INSERT INTO `config_table` VALUES ('modifydatabasetest.restoredefault','2','10',1,0,0);
+INSERT INTO `config_table` VALUES ('modifydatabasetest.adddefaultvalue','2','10',1,0,0);
+INSERT INTO `config_table` VALUES ('modifydatabasetest.writeconfig','10','10',2,0,0);
+INSERT INTO `config_table` VALUES ('modifydatabasetest.deleteconfigkey','10','10',1,0,0);
+
+INSERT INTO `config_table` VALUES ('generaltest.readwriterevert','foo','foo',1,0,0);
+INSERT INTO `config_table` VALUES ('invalidinputtest.readvalue','foo','foo',1,0,0);

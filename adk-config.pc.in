@@ -1,0 +1,11 @@
+Name: adk-config
+Description: QTI ADK Configuration library
+Version: @PROJECT_VERSION@
+
+Requires: sqlite3 json-c
+
+prefix=@CMAKE_INSTALL_PREFIX@
+includedir=@CMAKE_INSTALL_FULL_INCLUDEDIR@
+libdir=@CMAKE_INSTALL_FULL_LIBDIR@
+Libs: -L${libdir} -ladk-config
+Cflags: -I${includedir}
