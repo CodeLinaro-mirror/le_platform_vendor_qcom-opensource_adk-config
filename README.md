@@ -1,15 +1,13 @@
-qsap-config
+ADK Config
 =============================
-This repository contains the qsap-config library and the qsapcfg CLI tool. See below for the README and how-to-guides.
+This repository contains the ADK Config library and the adkcfg CLI tool. See below for the README and how-to-guides.
 
-QSAPCFG CLI Tool
+ADKCFG CLI Tool
 =============================
+This is a command line tool for providing access to the ADK configuration database files
 
-Please see README here: [`qsapcfg README`](src/README.md)
-
-QSAP Library - Configuration
+ADK Library - Configuration
 =============================
-
 A library for reading and writing to configuration files.
 
 The configuration files are stored in an sqlite3 database with a pre-defined schema.
@@ -28,6 +26,7 @@ Requirements
 
 How to build
 -----------
+The library can be build for a standard Linux machine when used outside of the Yocto system.
 ```
 sudo apt-get install libsqlite3-dev libjson0-dev libjson-c-dev
 ```
@@ -37,11 +36,12 @@ mkdir build
 cd build
 cmake ../
 make
+sudo make install
 ```
 
 How to test
 -----------
-qsap-config has a GTest written for the library and the underlying Config Manager.
+adkcfg has a GTest written for the library and the underlying Config Manager.
 To run the tests simply run `make test` after enabling tests in cmake:
 ```
 cd build
@@ -51,7 +51,7 @@ make test
 The output should look like: 
 ```
 Running tests...
-Test project /local/mnt/workspace/LE.UM.1.3/qsap/config/build
+Test project
     Start 1: Make_clean
 1/4 Test #1: Make_clean .......................   Passed    0.02 sec
     Start 2: Make
@@ -69,30 +69,30 @@ Total Test time (real) =  13.67 sec
 Usage
 =============================
 
-See doxygen (TODO)
+See doxygen
 
-Create the documentation using `make doc` (TODO)
+Create the documentation using `cd doxygen; doxygen`
+A set of HTML pages will be created in the doxygen directory. See index.html.
 
 read
 -----------
 
 * create a Config object with the database filename.
-* Initialise the config object by calling InitialiseManager(). This will return true if successfull
+* Initialise the config object by calling InitialiseManager(). This will return true if successful
 * create a variable to store the value
 * read the value of a key in to the variable 
 * check the return value in case the key did not exist or could not be converted to the desired type
 
 ```
-#include <qsap/config/config.h>
+#include "adk/config/config.h"
 
-qsap::config::Config config_("qsap.core.db");
+adk::config::Config config_("adk.core.db");
 if (config_.InitialiseManager()) {
         int pwr_pio_value;
         bool status;
         status = ConfigPwrGpio.read(&pwr_pio_value,"key");
 }
 ```
-
 read array
 -----------
 
@@ -108,11 +108,10 @@ For example, a simple representation of buttons:
 struct button {
   int gpio;     // the gpio which the button is mapped to
   string name;  // name of the button
-  string event; // the event to emit when this button is presed
 };
 
 struct button_list {
-  int count;                // how many buttons I have
+  int count;                // how many buttons there are 
   struct button buttons[];  // an array of buttons
 }
 
@@ -124,15 +123,12 @@ ui.button_list.count|3
 ===
 ui.button_list.0.gpio|5
 ui.button_list.0.name|VOL_UP
-ui.button_list.0.event|QSAP_VOLUME
 ---
 ui.button_list.1.gpio|7
 ui.button_list.1.name|PWR
-ui.button_list.1.event|QSAP_POWER
 ---
 ui.button_list.2.gpio|23
 ui.button_list.2.name|PLAY_PAUSE
-ui.button_list.2.event|QSAP_AUDIO
 ---
 ```
 
@@ -141,15 +137,14 @@ To read this back in to the array:
 * Create config variables for the members in `<key>`,`<subkey>` form, and ignore the index.
 
 ```
-#include <qsap/config/config.h>
+#include "adk/config/config.h"
 
-using qsap::config::Config
+using adk::config::Config
 
 const Config config_(CORE_CONFIG_FILENAME) = Config(CORE_CONFIG_FILENAME,   "ui.button_list.count");
 
 const Config ConfigUiButtonListGpio  = Config(CORE_CONFIG_FILENAME,   "ui.button_list",   "gpio");
 const Config ConfigUiButtonListName  = Config(CORE_CONFIG_FILENAME,   "ui.button_list",   "name");
-const Config ConfigUiButtonListEvent = Config(CORE_CONFIG_FILENAME,   "ui.button_list",   "event");
 ```
 
 To access the values:
@@ -157,12 +152,14 @@ To access the values:
 * loop through each entry by supplying the index in the `read()` member. This version of read() simply inserts `.<index>.` between the key and the subkey.
 
 ```
-#include <qsap/config/config.h>
+#include "adk/config/config.h"
 
-using qsap::config::Config;
+using adk::config::Config;
 
-Config config_(CORE_CONFIG_FILENAME);
-config_.InitialiseManager()
+std::unique_ptr<Config> config_ = adk::config::Config::Create(CORE_CONFIG_FILENAME);
+if (config_ == nullptr) {
+  return false;
+}
 
 int list_count;
 config_.read(&list_count, "ui.button_list.count");
@@ -170,11 +167,9 @@ config_.read(&list_count, "ui.button_list.count");
 for (int i = 0; i < list_count; i++) {
   int button_gpio;
   std::string button_name;
-  std::string button_event;
 
   config_.read(&button_gpio, i, "ui.button_list", "gpio");
   config_.read(&button_name, i, "ui.button_list", "name");
-  config_.read(&button_event, i, "ui.button_list", "event");
 
   // do something with these values ...
 }
@@ -187,14 +182,15 @@ write will create a new key if the key does not exist in the database.
 writing to a key uses the same setup as read: 
 
 ```
-#include <qsap/config/config.h>
+#include "adk/config/config.h"
 
-qsap::config::Config config_("qsap.core.db");
-if (config_.InitialiseManager()) {
-        int pwr_pio_value = 10;
-        bool status;
-        status = config_.Write(pwr_pio_value,"key");
+std::unique_ptr<Config> config_ = adk::config::Config::Create(CORE_CONFIG_FILENAME);
+if (config_ == nullptr) {
+  return false;
 }
+int pwr_pio_value = 10;
+bool status;
+status = config_.Write(pwr_pio_value,"key");
 ```
 
 restore 
@@ -202,13 +198,14 @@ restore
 
 restore can be called on a key to restore the value to value_default:
 ```
-#include <qsap/config/config.h>
+#include "adk/config/config.h"
 
-qsap::config::Config config_("qsap.core.db");
-if (config_.InitialiseManager()) {
-        bool status;
-        status = config_.Restore("key");
+std::unique_ptr<Config> config_ = adk::config::Config::Create(CORE_CONFIG_FILENAME);
+if (config_ == nullptr) {
+  return false;
 }
+bool status;
+status = config_.Restore("key");
 ```
 
 meta
@@ -244,19 +241,21 @@ example multi range:
 `{"enum":{"FAILURE":1,"WARNING":2,"SUCCESS":3}}`
 
 
-QSAP Database Schema
+ADKCFG Database Schema
 =============================
 
-The v1.0 of the qsap schema for any database files can be found here at: [`docs/qsap-schema-v1.0.sql`](docs/qsap-schema-v1.0.sql)
+The v1.0 of the adkcfg schema for any database files can be found here at: [`docs/adk-schema-v1.0.sql`](docs/adk-schema-v1.0.sql)
 Any modification to this schema should increment the database_version number. 
 
 To create an empty database using the sqlite binary the following command can be used:
 ```
-cat qsap-schema-v1.0.sql | sqlite3 empty.db
+cat adk-schema-v1.0.sql | sqlite3 empty.db
 ```
 
 Release Notes
 =============================
+* Since 2018-03-08 all release comments are provided in the git change history
+
 * 2018-03-08
   * added .write(). Will create a new key if the key doesn't already exist
 
